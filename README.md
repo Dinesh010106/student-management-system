@@ -176,7 +176,7 @@ Replacing MySQL with another database would mean writing one new DAO class.
 ### 1. Get the project
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/student-management-system.git
+git clone https://github.com/Dinesh010106/student-management-system.git
 cd student-management-system
 ```
 
@@ -330,9 +330,9 @@ Logs from the service layer are printed to the console, prefixed with
 
 ## Author
 
-**[Your Name]**
+**Dinesh T**
 B.Tech — Final Year Mini Project
 
-> Replace the name, add your college and guide details before submitting.
+> Add your college name and project guide here before submitting the report.
 #   - s t u d e n t - m a n a g e m e n t - s y s t e m  
  
