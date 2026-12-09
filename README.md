@@ -6,6 +6,8 @@ architecture (MVC + DAO) with a modern, custom-designed interface.
 
 ![Dashboard](docs/screenshots/home.png)
 
+**Live project page:** https://dinesh010106.github.io/student-management-system/
+
 ---
 
 ## Table of contents

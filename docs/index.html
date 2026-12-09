@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System — Java Swing + MySQL</title>
+<meta name="description" content="A desktop Student Management System built with Java Swing and MySQL. Full CRUD, search, validation and a live dashboard.">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar: #0f172a;
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --text: #0f172a;
+    --muted: #64748b;
+    --faint: #94a3b8;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+
+  /* ---------- nav ---------- */
+  header.nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .2px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), #7c3aed);
+    display: grid; place-items: center;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: #cbd5e1; }
+  .nav-links a:hover { color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 14.5px;
+    border: 1px solid transparent; cursor: pointer; transition: .18s ease;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-ghost { border-color: rgba(255,255,255,0.22); color: #fff; background: transparent; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+  .btn-light { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-light:hover { border-color: #cbd5e1; transform: translateY(-1px); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    background:
+      radial-gradient(900px 400px at 85% -10%, rgba(79,70,229,0.35), transparent 60%),
+      linear-gradient(180deg, #0f172a 0%, #111c33 100%);
+    color: #fff;
+    padding: 92px 0 108px;
+    overflow: hidden;
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #a5b4fc; background: rgba(79,70,229,0.16);
+    border: 1px solid rgba(129,140,248,0.35);
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 22px;
+  }
+  h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.02em; }
+  .hero p.lead { font-size: 17.5px; color: #cbd5e1; max-width: 540px; margin: 0 0 30px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 20px; color: #94a3b8; font-size: 13.5px; }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,.16); }
+
+  .hero-shot {
+    position: relative;
+    border-radius: 18px;
+    padding: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.75);
+  }
+  .hero-shot img { display: block; width: 100%; border-radius: 12px; }
+  .hero-shot figcaption {
+    text-align: center; font-size: 12px; color: #94a3b8; padding: 10px 0 2px;
+  }
+
+  /* ---------- sections ---------- */
+  section { padding: 86px 0; }
+  .section-head { max-width: 640px; margin-bottom: 42px; }
+  .section-head h2 { font-size: clamp(26px, 3vw, 34px); margin: 0 0 10px; letter-spacing: -0.02em; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .kicker { color: var(--primary); font-weight: 700; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; transition: .18s ease;
+  }
+  .feature:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(15,23,42,.35); }
+  .feature .icon {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: #eef2ff; color: var(--primary); margin-bottom: 14px;
+  }
+  .feature .icon svg { width: 20px; height: 20px; }
+  .feature h3 { font-size: 15.5px; margin: 0 0 6px; }
+  .feature p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .shot {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; }
+  .shot .cap { padding: 14px 18px; border-top: 1px solid var(--border); }
+  .shot .cap strong { display: block; font-size: 14.5px; }
+  .shot .cap span { font-size: 13px; color: var(--muted); }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 9px 16px; font-size: 13.5px; font-weight: 600; color: #334155;
+  }
+  .chip b { color: var(--primary); }
+
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: start; }
+  .steps { counter-reset: step; margin: 0; padding: 0; list-style: none; }
+  .steps li {
+    position: relative; padding: 0 0 22px 52px; counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 0;
+    width: 34px; height: 34px; border-radius: 10px;
+    background: #eef2ff; color: var(--primary);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  .steps li strong { display: block; font-size: 15px; margin-bottom: 2px; }
+  .steps li span { color: var(--muted); font-size: 14px; }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12.8px;
+    background: #eef2ff; color: #3730a3; padding: 2px 7px; border-radius: 6px;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 20px 22px; border-radius: 14px;
+    overflow-x: auto; font-size: 13px; line-height: 1.7;
+    font-family: "Cascadia Code", Consolas, monospace; margin: 0;
+  }
+  pre .c { color: #64748b; }
+  pre .k { color: #a5b4fc; }
+  pre .s { color: #86efac; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 26px;
+  }
+  .panel h3 { margin: 0 0 14px; font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .stat strong { display: block; font-size: 24px; letter-spacing: -0.02em; color: var(--primary); }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+
+  .note {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    border-radius: 14px; padding: 18px 20px; font-size: 14px; margin-top: 34px;
+  }
+  .note svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+
+  footer {
+    background: #0f172a; color: #94a3b8; padding: 40px 0; font-size: 13.5px;
+  }
+  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .foot a:hover { color: #fff; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .split, .shots { grid-template-columns: 1fr; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 64px 0 76px; }
+    .nav-links { display: none; }
+    .hero-shot { order: -1; }
+  }
+  @media (max-width: 620px) {
+    .features { grid-template-columns: 1fr; }
+    section { padding: 62px 0; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>
+        </svg>
+      </span>
+      Student MS
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#stack">Tech stack</a>
+      <a href="#setup">Setup</a>
+      <a class="btn btn-ghost" href="https://github.com/Dinesh010106/student-management-system" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">B.Tech Final-Year Mini Project</span>
+        <h1>Student Management System</h1>
+        <p class="lead">
+          A desktop application for registering, searching and managing student records —
+          built with Java Swing, a hand-made design system, and a MySQL database behind a
+          clean MVC + DAO architecture.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Dinesh010106/student-management-system" target="_blank" rel="noopener">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download project
+          </a>
+          <a class="btn btn-ghost" href="#screens">See screenshots</a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="dot"></i> Desktop application</span>
+          <span>Java 27 &middot; Swing &middot; MySQL 8</span>
+          <span>Runs locally with <code style="background:rgba(255,255,255,.1);color:#c7d2fe">run.bat</code></span>
+        </div>
+      </div>
+      <figure class="hero-shot">
+        <img src="screenshots/home.png" alt="Dashboard of the Student Management System showing statistics and recent students" loading="eager">
+        <figcaption>Live dashboard — totals, gender split and recent records from MySQL</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Capabilities</div>
+        <h2>Everything a records desk needs</h2>
+        <p>Complete CRUD, instant search, combined filters and validation that protects the database.</p>
+      </div>
+      <div class="features">
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+          <h3>Create &amp; auto-ID</h3>
+          <p>New students receive the next free ID automatically, with duplicate prevention before the insert.</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>Search &amp; filters</h3>
+          <p>Search by ID, name or email, then narrow by department and year. Results update as you type.</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+          <h3>Edit safely</h3>
+          <p>Open a record in a pre-filled dialog, change what you need, and the list refreshes from the database.</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+          <h3>Delete with confirmation</h3>
+          <p>Destructive actions always ask first and show exactly which student will be removed.</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></div>
+          <h3>Field-by-field validation</h3>
+          <p>Live hints as you type, all errors reported at once, and phone numbers normalised automatically.</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg></div>
+          <h3>Dashboard &amp; CSV export</h3>
+          <p>Live totals and recent students on the home screen, plus one-click export of the current view.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" style="background:#fff; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Interface</div>
+        <h2>Designed, not default</h2>
+        <p>FlatLaf plus a custom component library — cards, rounded buttons, vector icons and toasts.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="screenshots/home.png" alt="Dashboard with four statistic tiles and recent students" loading="lazy">
+          <figcaption class="cap"><strong>Dashboard</strong><span>Totals, department count, gender split and quick actions</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/students.png" alt="Student records table with search and filters" loading="lazy">
+          <figcaption class="cap"><strong>Student records</strong><span>Search, department and year filters, sortable columns</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/add.png" alt="Registration form with auto-generated ID and live validation" loading="lazy">
+          <figcaption class="cap"><strong>Registration form</strong><span>Auto-generated ID and live validation on every field</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/students-toast.png" alt="Toast notification confirming an action" loading="lazy">
+          <figcaption class="cap"><strong>Notifications</strong><span>Non-blocking toasts instead of interrupting dialogs</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <div>
+          <strong>This is a desktop app, so there is no live browser demo.</strong>
+          Download the project, import the SQL file, add your MySQL password, and run
+          <code>run.bat</code>. The setup guide is in the repository.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap split">
+      <div>
+        <div class="kicker">Under the hood</div>
+        <h2 style="margin:0 0 14px; font-size:clamp(24px,2.6vw,30px); letter-spacing:-.02em;">Layered on purpose</h2>
+        <p style="color:var(--muted); margin:0 0 22px;">
+          The interface never writes SQL. The service layer validates and returns a result object
+          instead of throwing. The DAO only reads and writes. One class, <code>Main</code>, wires
+          them together — so swapping MySQL for another store is a one-file change.
+        </p>
+        <div class="stack">
+          <span class="chip"><b>Java 27</b> / 17+</span>
+          <span class="chip"><b>Swing</b> desktop UI</span>
+          <span class="chip"><b>MySQL 8</b> InnoDB</span>
+          <span class="chip"><b>JDBC</b> Connector/J 9.5</span>
+          <span class="chip"><b>FlatLaf</b> 3.8</span>
+          <span class="chip"><b>MVC</b> + DAO</span>
+          <span class="chip"><b>javac</b> build</span>
+        </div>
+        <div class="stats" style="margin-top:26px;">
+          <div class="stat"><strong>84</strong><span>documented test cases</span></div>
+          <div class="stat"><strong>0</strong><span>clipped UI components</span></div>
+          <div class="stat"><strong>18/18</strong><span>validation checks passed</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Project structure</h3>
+<pre><span class="k">src/sms/</span>
+├── Main.java          <span class="c">wiring</span>
+├── model/             <span class="c">Student, Gender</span>
+├── database/          <span class="c">DBConnection</span>
+├── dao/               <span class="c">interface + MySQL impl</span>
+├── service/           <span class="c">rules, Result&lt;T&gt;</span>
+├── util/              <span class="c">Validator</span>
+└── view/
+    ├── Dashboard.java
+    ├── StudentForm.java
+    ├── StudentList.java
+    └── components/    <span class="c">design system</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup" style="background:#fff; border-top:1px solid var(--border);">
+    <div class="wrap split">
+      <div>
+        <div class="kicker">Get it running</div>
+        <h2 style="margin:0 0 10px; font-size:clamp(24px,2.6vw,30px); letter-spacing:-.02em;">Three steps, no build tool</h2>
+        <p style="color:var(--muted); margin:0 0 30px;">JDK 17+ and MySQL 8 are the only requirements.</p>
+        <ol class="steps">
+          <li>
+            <strong>Import the schema</strong>
+            <span>Run <code>sql/schema.sql</code> in MySQL Workbench or with the <code>mysql</code> client.</span>
+          </li>
+          <li>
+            <strong>Add your password</strong>
+            <span>Copy <code>db.properties.example</code> to <code>db.properties</code> and fill in <code>db.password</code>.</span>
+          </li>
+          <li>
+            <strong>Launch</strong>
+            <span>Double-click <code>run.bat</code>, or press F5 in VS Code.</span>
+          </li>
+        </ol>
+        <div class="hero-actions" style="margin-top:6px;">
+          <a class="btn btn-primary" href="https://github.com/Dinesh010106/student-management-system" target="_blank" rel="noopener">Open repository</a>
+          <a class="btn btn-light" href="https://github.com/Dinesh010106/student-management-system/blob/main/docs/TEST_CASES.md" target="_blank" rel="noopener">Test cases</a>
+        </div>
+      </div>
+      <div>
+<pre><span class="c"># 1. database</span>
+mysql -u root -p &lt; sql/schema.sql
+
+<span class="c"># 2. configuration</span>
+copy src\sms\database\db.properties.example ^
+     src\sms\database\db.properties
+
+<span class="c"># 3. run</span>
+run.bat</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:#fff;">Student Management System</strong> &middot; B.Tech final-year mini project
+    </div>
+    <div style="display:flex; gap:22px;">
+      <a href="https://github.com/Dinesh010106/student-management-system" target="_blank" rel="noopener">Source code</a>
+      <a href="https://github.com/Dinesh010106/student-management-system/blob/main/README.md" target="_blank" rel="noopener">Documentation</a>
+      <a href="https://github.com/Dinesh010106/student-management-system/blob/main/docs/TEST_CASES.md" target="_blank" rel="noopener">Tests</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
