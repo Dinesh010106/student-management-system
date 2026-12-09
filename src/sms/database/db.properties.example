@@ -1,0 +1,16 @@
+# =====================================================================
+#  DATABASE SETTINGS TEMPLATE
+#
+#  HOW TO USE THIS FILE
+#  1. Copy this file and name the copy:  db.properties
+#     (same folder: src/sms/database/db.properties)
+#  2. Replace YOUR_PASSWORD with the password you chose for MySQL.
+#  3. Never commit db.properties - it is already listed in .gitignore.
+#
+#  On Windows PowerShell:
+#     Copy-Item src\sms\database\db.properties.example src\sms\database\db.properties
+# =====================================================================
+
+db.url=jdbc:mysql://localhost:3306/student_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&characterEncoding=UTF-8
+db.user=root
+db.password=YOUR_PASSWORD

@@ -1,0 +1,26 @@
+# Compiled output
+out/
+bin/
+*.class
+
+# Local database credentials - NEVER commit this file
+src/sms/database/db.properties
+
+# Runtime data (CSV exports, local files)
+data/
+sources.txt
+
+# IDE
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.vscode/settings.json.bak
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

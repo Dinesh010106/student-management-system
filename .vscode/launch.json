@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Main",
+      "request": "launch",
+      "mainClass": "sms.Main",
+      "projectName": "StudentManagementSystem_ea55ce26"
+    },
+    {
+      "type": "java",
+      "name": "Run Student Management System",
+      "request": "launch",
+      "mainClass": "sms.Main",
+      "projectName": "StudentManagementSystem",
+      "classPaths": [
+        "lib/mysql-connector-j-9.5.0.jar",
+        "lib/flatlaf-3.8.jar"
+      ],
+      "vmArgs": "-Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED"
+    }
+  ]
+}
